@@ -34,18 +34,25 @@ void tcApp::setup() {
     opts.verbose = true;
     loaded_ = model_.load(path, opts);
     if (!loaded_) { status_ = "failed to load: " + path; return; }
-    model_.printModelInfo();
-
-    // MNIST has a single input and a single output; grab their names so the rest
-    // of the code stays model-name-agnostic.
-    auto ins = model_.inputNames(), outs = model_.outputNames();
-    if (!ins.empty())  inputName_  = ins.front();
-    if (!outs.empty()) outputName_ = outs.front();
-    status_ = "loaded " + pathToUtf8(utf8ToPath(path).filename()) + " - draw a digit";
+    modelFile_ = pathToUtf8(utf8ToPath(path).filename());
+    status_ = "loading " + modelFile_ + " ...";
 }
 
 void tcApp::update() {
-    if (loaded_ && dirty_) { infer(); dirty_ = false; }
+    // On Web the session is created asynchronously, so load() returns before the
+    // model can be queried. Wait for isLoaded() on every platform.
+    if (loaded_ && !ready_ && model_.isLoaded()) {
+        ready_ = true;
+        model_.printModelInfo();
+
+        // MNIST has a single input and a single output; grab their names so the
+        // rest of the code stays model-name-agnostic.
+        auto ins = model_.inputNames(), outs = model_.outputNames();
+        if (!ins.empty())  inputName_  = ins.front();
+        if (!outs.empty()) outputName_ = outs.front();
+        status_ = "loaded " + modelFile_ + " - draw a digit";
+    }
+    if (ready_ && dirty_) { infer(); dirty_ = false; }
 }
 
 // Soft circular brush so strokes resemble MNIST's anti-aliased pen.

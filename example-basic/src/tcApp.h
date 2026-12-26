@@ -32,7 +32,9 @@ private:
     static constexpr int N = 28;                  // MNIST is 28x28
 
     onnx::Model model_;
-    bool loaded_ = false;
+    bool loaded_ = false;                         // load() accepted the file
+    bool ready_ = false;                          // session exists (later than load() on Web)
+    std::string modelFile_;
     std::string status_ = "no model loaded";
     std::string inputName_, outputName_;          // resolved from the model
 
